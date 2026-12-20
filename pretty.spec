@@ -1,11 +1,11 @@
-%global gpui_component_version 0.10.0
-%global gpui_pre_wgpu_version 0.3.12
+%global gpui_component_version 1.0.0
+%global renderer_wgpu_version 0.3.0
 %global crates_url https://static.crates.io/crates
 # Full debug info makes the final LTO link of ~800 crates run out of memory.
 %global rustflags_debuginfo 1
 
 Name:           pretty
-Version:        0.1.1
+Version:        0.2.0
 Release:        1%{?dist}
 Summary:        Pretty terminal emulator
 
@@ -44,10 +44,11 @@ Source1:        %{name}-%{version}-vendor.tar.xz
 # `cargo setup`, which downloads the crate and applies patches/<crate>.diff; %%prep does the
 # same offline.
 Source2:        %{crates_url}/gpui-component/gpui-component-%{gpui_component_version}.crate
-Source3:        %{crates_url}/gpui-pre-wgpu/gpui-pre-wgpu-%{gpui_pre_wgpu_version}.crate
+Source3:        %{crates_url}/gpui_renderer_wgpu/gpui_renderer_wgpu-%{renderer_wgpu_version}.crate
 
 BuildRequires:  cargo-rpm-macros >= 26
 BuildRequires:  desktop-file-utils
+BuildRequires:  libappstream-glib
 BuildRequires:  pkgconfig(fontconfig)
 BuildRequires:  pkgconfig(xcb)
 BuildRequires:  pkgconfig(xkbcommon)
@@ -64,11 +65,11 @@ container.
 
 %prep
 %autosetup -n PreTTY-%{version} -p1 -a1
-mkdir -p vendor/gpui-component vendor/gpui-pre-wgpu
+mkdir -p vendor/gpui-component vendor/gpui_renderer_wgpu
 tar xzf %{SOURCE2} -C vendor/gpui-component --strip-components=1
-tar xzf %{SOURCE3} -C vendor/gpui-pre-wgpu --strip-components=1
+tar xzf %{SOURCE3} -C vendor/gpui_renderer_wgpu --strip-components=1
 patch -d vendor/gpui-component -p1 < patches/gpui-component.diff
-patch -d vendor/gpui-pre-wgpu -p1 < patches/gpui-pre-wgpu.diff
+patch -d vendor/gpui_renderer_wgpu -p1 < patches/gpui_renderer_wgpu.diff
 %cargo_prep -v cargo-vendor
 
 %build
@@ -84,9 +85,12 @@ install -Dpm 0644 assets/pretty.png \
     %{buildroot}%{_datadir}/icons/hicolor/512x512/apps/pretty.png
 install -Dpm 0644 assets/pretty.svg \
     %{buildroot}%{_datadir}/icons/hicolor/scalable/apps/pretty.svg
+install -Dpm 0644 assets/dev.blach.PreTTY.metainfo.xml \
+    %{buildroot}%{_metainfodir}/dev.blach.PreTTY.metainfo.xml
 
 %check
 desktop-file-validate %{buildroot}%{_datadir}/applications/pretty.desktop
+appstream-util validate-relax --nonet %{buildroot}%{_metainfodir}/dev.blach.PreTTY.metainfo.xml
 %cargo_test
 
 %files
@@ -96,8 +100,12 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/pretty.desktop
 %{_datadir}/applications/pretty.desktop
 %{_datadir}/icons/hicolor/512x512/apps/pretty.png
 %{_datadir}/icons/hicolor/scalable/apps/pretty.svg
+%{_metainfodir}/dev.blach.PreTTY.metainfo.xml
 
 %changelog
+* Sun Dec 20 2026 Grzegorz Blach <grzegorz@blach.dev> - 0.2.0-1
+- Update to 0.2.0
+
 * Fri Nov 20 2026 Grzegorz Blach <grzegorz@blach.dev> - 0.1.1-1
 - Update to 0.1.1
 
