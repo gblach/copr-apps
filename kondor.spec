@@ -1,5 +1,5 @@
 Name:           kondor
-Version:        0.2.0
+Version:        0.2.1
 Release:        1%{?dist}
 Summary:        Cleans build artifacts from software projects
 
@@ -45,6 +45,9 @@ Cleans build artifacts from software projects, including nested projects.
 %{_bindir}/kondor
 
 %changelog
+* Mon Dec 21 2026 Grzegorz Blach <grzegorz@blach.dev> - 0.2.1-1
+- Update to 0.2.1
+
 * Wed Nov 11 2026 Grzegorz Blach <grzegorz@blach.dev> - 0.2.0-1
 - Update to 0.2.0
 
